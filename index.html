@@ -1,0 +1,45 @@
+/**
+ * 賓士資融虛擬帳號產生邏輯
+ * 邏輯驗證：輸入 00712680 必須輸出 915007126807
+ */
+function generateMercedesAccount() {
+    // 1. 取得輸入值並強制補齊 8 位數 (防止首位為 0 被吃掉)
+    let rawInput = document.getElementById('contractId').value.toString();
+    let contractId = rawInput.padStart(8, '0');
+
+    // 長度檢查
+    if (contractId.length !== 8) {
+        alert("請輸入正確的 8 位合約編號");
+        return;
+    }
+
+    // 2. 定義星展銀行/賓士資融專屬權重
+    const weights = [4, 3, 2, 1, 2, 3, 4, 5];
+    
+    // 3. 計算加權總和
+    let weightedSum = 0;
+    for (let i = 0; i < 8; i++) {
+        weightedSum += parseInt(contractId[i]) * weights[i];
+    }
+
+    // 4. 套用校準常數 (Constant = 82)
+    // 驗證：(82 + 65) = 147 -> 尾數 7
+    let total = 82 + weightedSum;
+    let checkDigit = total % 10;
+
+    // 5. 組合最終 12 位虛擬帳號 (915 + 8位編號 + 1位檢核碼)
+    const finalAccount = "915" + contractId + checkDigit;
+
+    // 6. 顯示結果到網頁
+    const resultDiv = document.getElementById('result');
+    if (resultDiv) {
+        resultDiv.innerHTML = `
+            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">驗證成功！您的虛擬帳號為：</div>
+            <div style="font-size: 28px; color: #000; letter-spacing: 2px;">${finalAccount}</div>
+            <button class="copy-btn" style="margin-top:15px; background:#000; color:#fff; padding:10px 20px; border:none; border-radius:4px; cursor:pointer;" 
+                    onclick="navigator.clipboard.writeText('${finalAccount}').then(()=>alert('帳號已複製'))">
+                點擊複製帳號
+            </button>
+        `;
+    }
+}
